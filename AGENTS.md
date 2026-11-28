@@ -83,7 +83,7 @@ src/pkjs/config.js     - The settings page, described for Clay
 src/pkjs/page-style.js - Button colours on the settings page (same as in 3 Tasks)
 resources/images/      - Launcher icon (menu_icon.png) and action bar icons (plus, minus, play, pause, stop, restart)
 design/mockup.webp     - The owner's sketch of the three screens (a sketch, not to be followed exactly)
-design/icons/          - Store icon (80x80): the launcher icon at twice its size, dark red wedge (#AA0000) on light red (#FF5555)
+design/icons/          - Store icon (80x80): the launcher icon at twice its size, red wedge (#FF0000) on light red (#FF5555)
 notes/                 - The owner's preferences
 ```
 
