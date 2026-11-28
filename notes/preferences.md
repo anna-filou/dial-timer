@@ -52,6 +52,13 @@
 - Author name: PET Projects.
 - Credit the app that inspired mine.
 
+## Action bar icons
+
+- The stock action bar draws every icon 1 pixel to the right of the bar's centre. That is how Pebble works. Leave it; I don't want stock components tweaked.
+- The icons must be centred in relation to each other. Draw all of an app's action bar icons on the same canvas (14×14), with each shape centred in it.
+- Use Pebble's own icon shapes where they exist, and draw the rest to match.
+- Before showing me icons, check them: enlarge the action bar and draw a line 1 pixel right of the bar's centre. Every icon must sit evenly on that line.
+
 ## Store banner
 
 - 720×320, on a flat colour that matches the store icon.
