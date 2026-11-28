@@ -57,6 +57,7 @@ static const uint32_t TIME_UP_VIBRATION[] = {400, 200, 400, 200, 400};
 #define SMALL_DIAL_CENTER_Y 82
 #define LARGE_DIAL_RADIUS 76
 #define LARGE_DIAL_CENTER_Y 81
+#define HUB_RADIUS 6          // the black circle at the centre of the dial
 #define TICK_SHORT 5          // length of a small tick mark
 #define TICK_LONG 9           // length of every fifth tick mark
 #define NUMBER_GAP 4          // space between the dial and numbers outside it
@@ -382,6 +383,10 @@ static void prv_dial_update_proc(Layer *layer, GContext *ctx) {
     graphics_fill_radial(ctx, dial, GOvalScaleModeFitCircle, radius, 0,
                          wedge_end);
   }
+
+  // The hub: a black circle at the centre, over the point of the wedge.
+  graphics_context_set_fill_color(ctx, GColorBlack);
+  graphics_fill_circle(ctx, GPoint(center_x, center_y), HUB_RADIUS);
 
   // Sixty tick marks around the edge; every fifth one is longer and thicker.
   graphics_context_set_stroke_color(ctx, GColorBlack);
