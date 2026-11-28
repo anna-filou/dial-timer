@@ -55,9 +55,15 @@
 ## Action bar icons
 
 - The stock action bar draws every icon 1 pixel to the right of the bar's centre. That is how Pebble works. Leave it; I don't want stock components tweaked.
-- The icons must be centred in relation to each other. Draw all of an app's action bar icons on the same canvas (14×14), with each shape centred in it.
+- The icons must be centred in relation to each other. Draw all of an app's action bar icons on the same canvas (14×16 in Visual Timer), with each shape centred in it.
+- The icons must look the same size. A ring or circle looks smaller than a square of the same width, so draw it wider: in Visual Timer the restart ring is 14 wide and the stop square is 12.
 - Use Pebble's own icon shapes where they exist, and draw the rest to match.
 - Before showing me icons, check them: enlarge the action bar and draw a line 1 pixel right of the bar's centre. Every icon must sit evenly on that line.
+
+## Screenshots
+
+- Check every screenshot before using it anywhere: all action bar icons must sit on the same line. A banner or store picture is only as good as the screenshots in it.
+- Never set the emulator's clock backwards and then take a screenshot without restarting the app. The action bar times its "button pressed" nudge by the clock, so a backward change leaves icons stuck 5 pixels to the side. This put crooked icons in the first Visual Timer banner.
 
 ## Store banner
 
