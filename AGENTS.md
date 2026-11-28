@@ -82,6 +82,7 @@ The `--vnc` flag enables a VNC-based display backend that doesn't require X11.
 ```
 src/c/visual-timer.c   - The watch app (still the starter app)
 src/pkjs/index.js      - Phone side (starter file; remove it if the timer never needs the phone)
+design/mockup.webp     - The owner's sketch of the three screens (a sketch, not to be followed exactly)
 notes/                 - The owner's preferences
 ```
 
