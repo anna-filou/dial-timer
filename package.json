@@ -10,7 +10,7 @@
     "@rebble/clay": "^1.1.0"
   },
   "pebble": {
-    "displayName": "Visual Timer",
+    "displayName": "Dial Timer",
     "uuid": "6a621cbc-de0a-4915-8dfa-9f4c969f973f",
     "sdkVersion": "3",
     "enableMultiJS": true,

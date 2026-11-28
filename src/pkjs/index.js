@@ -1,4 +1,4 @@
-// The phone side of Visual Timer.
+// The phone side of Dial Timer.
 //
 // Its only job is the settings page: Clay (Pebble's official settings kit)
 // shows the page described in config.js when the gear icon is tapped, and

@@ -1,4 +1,4 @@
-// Visual Timer: a countdown timer that shows the time left as a red wedge on a
+// Dial Timer: a countdown timer that shows the time left as a red wedge on a
 // dial. The wedge shrinks as the time runs out.
 //
 // How it saves battery:

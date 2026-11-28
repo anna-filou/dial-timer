@@ -1,9 +1,10 @@
 ## Project Overview
 
-Visual Timer is a Pebble Time 2 watchapp: a countdown timer that shows the time
+Dial Timer is a Pebble Time 2 watchapp: a countdown timer that shows the time
 left as a coloured wedge on a dial, shrinking as time runs out. The watch side
 is written in C. The phone side (PebbleKit JS) only shows the settings page,
-built with Clay. "Visual Timer" is a working name and may change.
+built with Clay. Its working name was "Visual Timer"; the folder, the repository and the file
+names still use that name.
 
 The source is public on GitHub: `anna-filou/visual-timer` (MIT licence).
 

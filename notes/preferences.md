@@ -1,6 +1,6 @@
 # My preferences for Pebble apps
 
-This file stands on its own. It should make sense without my repositories or earlier conversations. My apps so far are 3 Tasks and Visual Timer, both for the Pebble Time 2 (platform name `emery`, 200×228 pixels).
+This file stands on its own. It should make sense without my repositories or earlier conversations. My apps so far are 3 Tasks and Dial Timer, both for the Pebble Time 2 (platform name `emery`, 200×228 pixels).
 
 ## Look
 
@@ -88,31 +88,31 @@ The action bar is the black strip of icons beside the watch's right-hand buttons
 ### What my apps use
 
 - 3 Tasks: the tick and the X are Pebble's own files, pixel for pixel, turned white on transparent.
-- Visual Timer: pause is Pebble's shape pixel for pixel. Play is Pebble's triangle with its grey edge pixels made solid white. Plus, minus, stop and restart are not in Pebble's set, so they are drawn to match: 14 pixels tall, solid shapes, lines 3 to 4 pixels thick.
+- Dial Timer: pause is Pebble's shape pixel for pixel. Play is Pebble's triangle with its grey edge pixels made solid white. Plus, minus, stop and restart are not in Pebble's set, so they are drawn to match: 14 pixels tall, solid shapes, lines 3 to 4 pixels thick.
 
 ### Rules
 
 - Use Pebble's own icon shapes where they exist, and draw the rest to match.
 - The stock action bar draws every icon 1 pixel to the right of the bar's centre. That is how Pebble works: the watch's software starts each icon's box 1 pixel in from the bar's left edge (PebbleOS, `pebble/applib/ui/action_bar_layer.c` in github.com/coredevices/PebbleOS). Leave it; I don't want stock components tweaked.
-- The icons must be centred in relation to each other. Give every action bar icon in an app the same canvas size (14×16 in Visual Timer) and centre each shape in it. Pebble's own files differ in size, and the X has 2 empty pixels on its left and 1 on its right, so re-centre them too.
-- The icons must look the same size. A ring or circle looks smaller than a square of the same width, so draw it wider: in Visual Timer the restart ring is 14 wide and the stop square is 12.
+- The icons must be centred in relation to each other. Give every action bar icon in an app the same canvas size (14×16 in Dial Timer) and centre each shape in it. Pebble's own files differ in size, and the X has 2 empty pixels on its left and 1 on its right, so re-centre them too.
+- The icons must look the same size. A ring or circle looks smaller than a square of the same width, so draw it wider: in Dial Timer the restart ring is 14 wide and the stop square is 12.
 - Before showing me icons, check them: enlarge the action bar and draw a line 1 pixel right of the bar's centre. Every icon must sit evenly on that line. On the Pebble Time 2 the bar covers x 166 to 199, so the line is at x = 184.
 
 ## Screenshots
 
 - Take them in the emulator at the watch's exact size: `pebble install --emulator emery`, then `pebble screenshot --no-open FILE.png` (200×228 on the Pebble Time 2).
 - `pebble emu-set-time --emulator emery "10:30:00"` sets the emulator's clock, so the times in a screenshot read cleanly.
-- Never set the emulator's clock backwards and then take a screenshot without restarting the app (run `pebble install --emulator emery` again). The action bar times its "button pressed" nudge by the clock, so a backward change leaves icons stuck 5 pixels to the side. This put crooked icons in the first Visual Timer banner.
+- Never set the emulator's clock backwards and then take a screenshot without restarting the app (run `pebble install --emulator emery` again). The action bar times its "button pressed" nudge by the clock, so a backward change leaves icons stuck 5 pixels to the side. This put crooked icons in the first Dial Timer banner.
 - Check every screenshot before using it anywhere: all action bar icons must sit on the same line. A banner or store picture is only as good as the screenshots in it.
 
 ## Store banner
 
 - 720×320, on a flat colour that matches the store icon.
 - Three real screenshots at full size (200×228 on the Pebble Time 2), never shrunk or stretched.
-- Visual Timer shows the screens in plain borders, with no drawn watch around them.
+- Dial Timer shows the screens in plain borders, with no drawn watch around them.
 - Each screenshot has rounded corners and sits in a border. Use these sizes:
   - Screenshot corner radius: 14.
   - Border width: 8.
   - Outer corner radius: 22. It is always the inner radius plus the border width, so the two curves run parallel.
 - The border is a darker shade of the background (dark red `#AA0000` on `#FF5555`), never black. Black looks like part of the screenshot.
-- Make the three screens differ so the banner looks balanced. In Visual Timer the outer two have the dial numbers outside and the middle one has them inside, in three colours.
+- Make the three screens differ so the banner looks balanced. In Dial Timer the outer two have the dial numbers outside and the middle one has them inside, in three colours.

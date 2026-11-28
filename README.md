@@ -1,4 +1,4 @@
-# Visual Timer
+# Dial Timer
 
 See how much time is left at a glance. A Pebble Time 2 timer that shows the
 time left as a coloured wedge on a dial. The wedge shrinks as the time runs
@@ -62,7 +62,7 @@ notes/                   preferences
 
 ## Credits
 
-- Inspired by the Time Timer. Visual Timer is not affiliated with Time Timer
+- Inspired by the Time Timer. Dial Timer is not affiliated with Time Timer
   LLC.
 - The play and pause icons follow Pebble's own system icons. The others are
   drawn to match them.

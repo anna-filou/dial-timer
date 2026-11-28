@@ -7,7 +7,7 @@
 module.exports = [
   {
     type: 'heading',
-    defaultValue: 'Visual Timer'
+    defaultValue: 'Dial Timer'
   },
   {
     type: 'section',
