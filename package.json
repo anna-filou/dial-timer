@@ -1,0 +1,26 @@
+{
+  "name": "visual-timer",
+  "author": "PET Projects",
+  "version": "1.0.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Visual Timer",
+    "uuid": "6a621cbc-de0a-4915-8dfa-9f4c969f973f",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "emery"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": [
+      "dummy"
+    ],
+    "resources": {
+      "media": []
+    }
+  }
+}

@@ -1,0 +1,17 @@
+# Files Git should leave out of the repository.
+
+# Built files and downloaded libraries: both are regenerated
+# ("pebble build" and "pebble package install").
+build/
+node_modules/
+.lock-waf*
+
+# macOS folder settings.
+.DS_Store
+
+# Editor and AI-assistant settings for this computer.
+.claude/
+.cursor/
+
+# Scratch screenshots taken while developing.
+/screenshot.png
