@@ -8,6 +8,11 @@ The timer itself is not built yet. The code is still the starter app that
 `pebble new-project` generates. Ask the owner how it should work before writing
 app code.
 
+The GitHub repository (`anna-filou/visual-timer`) is private for now. The owner
+wants it public before the app goes on the store. Remind them when the app is
+done, and switch it only with their yes:
+`gh repo edit anna-filou/visual-timer --visibility public --accept-visibility-change-consequences`
+
 ## Read first
 
 - `notes/preferences.md` - how the owner wants Pebble apps to look, how the
