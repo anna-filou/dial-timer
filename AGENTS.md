@@ -81,7 +81,7 @@ src/c/visual-timer.c   - The watch app
 src/pkjs/index.js      - Phone side: starts Clay, which shows the settings page and sends the choices
 src/pkjs/config.js     - The settings page, described for Clay
 src/pkjs/page-style.js - Button colours on the settings page (same as in 3 Tasks)
-resources/images/      - Action bar icons (plus, minus, play, pause, stop, restart)
+resources/images/      - Launcher icon (menu_icon.png) and action bar icons (plus, minus, play, pause, stop, restart)
 design/mockup.webp     - The owner's sketch of the three screens (a sketch, not to be followed exactly)
 notes/                 - The owner's preferences
 ```

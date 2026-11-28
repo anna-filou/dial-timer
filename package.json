@@ -55,6 +55,12 @@
           "type": "bitmap",
           "name": "ICON_RESTART",
           "file": "images/action_bar_icon_restart.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "MENU_ICON",
+          "file": "images/menu_icon.png",
+          "menuIcon": true
         }
       ]
     },
