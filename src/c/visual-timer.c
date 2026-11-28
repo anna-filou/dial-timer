@@ -32,6 +32,9 @@
 #define WAKEUP_ATTEMPTS 4
 #define NO_WAKEUP (-1)
 
+// Room for one settings message from the phone, in bytes.
+#define SETTINGS_INBOX_SIZE 64
+
 // Three short buzzes when the time is up: on, off, on, off, on (milliseconds).
 static const uint32_t TIME_UP_VIBRATION[] = {400, 200, 400, 200, 400};
 
@@ -41,16 +44,23 @@ static const uint32_t TIME_UP_VIBRATION[] = {400, 200, 400, 200, 400};
 #define KEY_END_TIME 3   // running: the moment the timer ends
 #define KEY_REMAINING 4  // paused: seconds left
 #define KEY_WAKEUP_ID 5  // the watch's ticket number for the wakeup
+#define KEY_NUMBERS_INSIDE 6  // setting: dial numbers inside the dial
+#define KEY_WEDGE_COLOUR 7    // setting: colour of the wedge
 
 // ---------------------------------------------------------------------------
 // Layout (Pebble Time 2: 200 x 228, with the action bar on the right)
 // ---------------------------------------------------------------------------
 
-#define DIAL_RADIUS 60
-#define DIAL_CENTER_Y 82
+// The dial comes in two sizes. With its numbers outside it needs room around
+// it; with the numbers inside it can fill the width.
+#define SMALL_DIAL_RADIUS 60
+#define SMALL_DIAL_CENTER_Y 82
+#define LARGE_DIAL_RADIUS 76
+#define LARGE_DIAL_CENTER_Y 81
 #define TICK_SHORT 5          // length of a small tick mark
 #define TICK_LONG 9           // length of every fifth tick mark
-#define NUMBER_GAP 4          // space between the dial and its numbers
+#define NUMBER_GAP 4          // space between the dial and numbers outside it
+#define NUMBER_INSET 14       // numbers inside: distance from the dial's edge
 
 // Gothic 18 Bold: digits are 11 pixels tall and start 7 pixels below the top
 // of their text box.
@@ -61,7 +71,7 @@ static const uint32_t TIME_UP_VIBRATION[] = {400, 200, 400, 200, 400};
 
 #define CLOCK_BOX_TOP 162     // the time of day
 #define CLOCK_BOX_HEIGHT 36
-#define INFO_BOX_TOP 197      // "20 min left | Ends 10:50"
+#define INFO_BOX_TOP 197      // "20 min left · Ends 10:50"
 #define INFO_BOX_HEIGHT 22
 
 // ---------------------------------------------------------------------------
@@ -81,6 +91,10 @@ static time_t s_end_time;          // running or done: when the timer ends
 static int32_t s_remaining_sec;    // paused: seconds left
 static WakeupId s_wakeup_id = NO_WAKEUP;
 static AppTimer *s_end_timer;      // goes off at the end while the app is open
+
+// Settings, chosen on the phone.
+static bool s_numbers_inside = false;
+static GColor s_wedge_colour;
 
 static Window *s_window;
 static ActionBarLayer *s_action_bar;
@@ -143,9 +157,16 @@ static void prv_save(void) {
   persist_write_int(KEY_END_TIME, s_end_time);
   persist_write_int(KEY_REMAINING, s_remaining_sec);
   persist_write_int(KEY_WAKEUP_ID, s_wakeup_id);
+  persist_write_bool(KEY_NUMBERS_INSIDE, s_numbers_inside);
+  persist_write_int(KEY_WEDGE_COLOUR, s_wedge_colour.argb);
 }
 
 static void prv_load(void) {
+  s_wedge_colour = GColorRed;
+  s_numbers_inside = persist_read_bool(KEY_NUMBERS_INSIDE);
+  if (persist_exists(KEY_WEDGE_COLOUR)) {
+    s_wedge_colour.argb = persist_read_int(KEY_WEDGE_COLOUR);
+  }
   if (!persist_exists(KEY_DURATION)) {
     return;  // first launch: keep the defaults
   }
@@ -340,8 +361,11 @@ static void prv_draw_number(GContext *ctx, int number, GRect box,
 static void prv_dial_update_proc(Layer *layer, GContext *ctx) {
   const GRect bounds = layer_get_bounds(layer);
   const int center_x = bounds.size.w / 2;
-  const GRect dial = GRect(center_x - DIAL_RADIUS, DIAL_CENTER_Y - DIAL_RADIUS,
-                           2 * DIAL_RADIUS + 1, 2 * DIAL_RADIUS + 1);
+  const int radius = s_numbers_inside ? LARGE_DIAL_RADIUS : SMALL_DIAL_RADIUS;
+  const int center_y =
+      s_numbers_inside ? LARGE_DIAL_CENTER_Y : SMALL_DIAL_CENTER_Y;
+  const GRect dial = GRect(center_x - radius, center_y - radius,
+                           2 * radius + 1, 2 * radius + 1);
   const int dial_minutes = prv_dial_minutes();
 
   // The wedge: from 12 o'clock, clockwise, as far as the minutes left. In the
@@ -352,8 +376,8 @@ static void prv_dial_update_proc(Layer *layer, GContext *ctx) {
   if (seconds > 0) {
     const int32_t wedge_end =
         TRIG_MAX_ANGLE * seconds / (dial_minutes * SECONDS_PER_MINUTE);
-    graphics_context_set_fill_color(ctx, GColorRed);
-    graphics_fill_radial(ctx, dial, GOvalScaleModeFitCircle, DIAL_RADIUS, 0,
+    graphics_context_set_fill_color(ctx, s_wedge_colour);
+    graphics_fill_radial(ctx, dial, GOvalScaleModeFitCircle, radius, 0,
                          wedge_end);
   }
 
@@ -370,34 +394,55 @@ static void prv_dial_update_proc(Layer *layer, GContext *ctx) {
         gpoint_from_polar(dial, GOvalScaleModeFitCircle, angle));
   }
 
-  // Four numbers outside the dial, on white so they stay easy to read.
+  // Four numbers: at the top, right, bottom and left of the dial. Outside,
+  // they sit on white. Inside, the wedge passes under them.
   graphics_context_set_text_color(ctx, GColorBlack);
-  const int dial_top = DIAL_CENTER_Y - DIAL_RADIUS;
-  const int dial_bottom = DIAL_CENTER_Y + DIAL_RADIUS;
-  const int middle_box_y =
-      DIAL_CENTER_Y - NUMBER_DIGIT_HEIGHT / 2 - NUMBER_DIGIT_TOP;
-  prv_draw_number(
-      ctx, dial_minutes,
-      GRect(center_x - NUMBER_BOX_WIDTH / 2,
-            dial_top - NUMBER_GAP - NUMBER_DIGIT_HEIGHT - NUMBER_DIGIT_TOP,
-            NUMBER_BOX_WIDTH, NUMBER_BOX_HEIGHT),
-      GTextAlignmentCenter);
-  prv_draw_number(
-      ctx, dial_minutes / 4,
-      GRect(center_x + DIAL_RADIUS + NUMBER_GAP, middle_box_y, NUMBER_BOX_WIDTH,
-            NUMBER_BOX_HEIGHT),
-      GTextAlignmentLeft);
-  prv_draw_number(
-      ctx, dial_minutes / 2,
-      GRect(center_x - NUMBER_BOX_WIDTH / 2,
-            dial_bottom + NUMBER_GAP - NUMBER_DIGIT_TOP, NUMBER_BOX_WIDTH,
-            NUMBER_BOX_HEIGHT),
-      GTextAlignmentCenter);
-  prv_draw_number(
-      ctx, dial_minutes * 3 / 4,
-      GRect(center_x - DIAL_RADIUS - NUMBER_GAP - NUMBER_BOX_WIDTH,
-            middle_box_y, NUMBER_BOX_WIDTH, NUMBER_BOX_HEIGHT),
-      GTextAlignmentRight);
+  const int top = center_y - radius;
+  const int bottom = center_y + radius;
+  const int left = center_x - radius;
+  const int right = center_x + radius;
+  // Where a text box must start for its digits to begin at a given height.
+  const int middle_box_y = center_y - NUMBER_DIGIT_HEIGHT / 2 - NUMBER_DIGIT_TOP;
+  const int centred_box_x = center_x - NUMBER_BOX_WIDTH / 2;
+  if (s_numbers_inside) {
+    prv_draw_number(ctx, dial_minutes,
+                    GRect(centred_box_x, top + NUMBER_INSET - NUMBER_DIGIT_TOP,
+                          NUMBER_BOX_WIDTH, NUMBER_BOX_HEIGHT),
+                    GTextAlignmentCenter);
+    prv_draw_number(ctx, dial_minutes / 4,
+                    GRect(right - NUMBER_INSET - NUMBER_BOX_WIDTH, middle_box_y,
+                          NUMBER_BOX_WIDTH, NUMBER_BOX_HEIGHT),
+                    GTextAlignmentRight);
+    prv_draw_number(ctx, dial_minutes / 2,
+                    GRect(centred_box_x,
+                          bottom - NUMBER_INSET - NUMBER_DIGIT_HEIGHT -
+                              NUMBER_DIGIT_TOP,
+                          NUMBER_BOX_WIDTH, NUMBER_BOX_HEIGHT),
+                    GTextAlignmentCenter);
+    prv_draw_number(ctx, dial_minutes * 3 / 4,
+                    GRect(left + NUMBER_INSET, middle_box_y, NUMBER_BOX_WIDTH,
+                          NUMBER_BOX_HEIGHT),
+                    GTextAlignmentLeft);
+  } else {
+    prv_draw_number(ctx, dial_minutes,
+                    GRect(centred_box_x,
+                          top - NUMBER_GAP - NUMBER_DIGIT_HEIGHT -
+                              NUMBER_DIGIT_TOP,
+                          NUMBER_BOX_WIDTH, NUMBER_BOX_HEIGHT),
+                    GTextAlignmentCenter);
+    prv_draw_number(ctx, dial_minutes / 4,
+                    GRect(right + NUMBER_GAP, middle_box_y, NUMBER_BOX_WIDTH,
+                          NUMBER_BOX_HEIGHT),
+                    GTextAlignmentLeft);
+    prv_draw_number(ctx, dial_minutes / 2,
+                    GRect(centred_box_x, bottom + NUMBER_GAP - NUMBER_DIGIT_TOP,
+                          NUMBER_BOX_WIDTH, NUMBER_BOX_HEIGHT),
+                    GTextAlignmentCenter);
+    prv_draw_number(ctx, dial_minutes * 3 / 4,
+                    GRect(left - NUMBER_GAP - NUMBER_BOX_WIDTH, middle_box_y,
+                          NUMBER_BOX_WIDTH, NUMBER_BOX_HEIGHT),
+                    GTextAlignmentRight);
+  }
 }
 
 // The icon beside each button, for the screen being shown.
@@ -428,7 +473,7 @@ static void prv_refresh(void) {
     case STATE_SET:
       prv_format_clock(now + s_duration_min * SECONDS_PER_MINUTE, when,
                        sizeof(when));
-      snprintf(s_info_text, sizeof(s_info_text), "%d min left | Ends %s",
+      snprintf(s_info_text, sizeof(s_info_text), "%d min left \u00b7 Ends %s",
                s_duration_min, when);
       prv_set_icons(s_icon_plus, s_icon_play, s_icon_minus);
       break;
@@ -436,29 +481,44 @@ static void prv_refresh(void) {
       const int minutes = prv_minutes_left();
       prv_format_clock(s_end_time, when, sizeof(when));
       if (minutes > 0) {
-        snprintf(s_info_text, sizeof(s_info_text), "%d min left | Ends %s",
+        snprintf(s_info_text, sizeof(s_info_text), "%d min left \u00b7 Ends %s",
                  minutes, when);
       } else {
-        snprintf(s_info_text, sizeof(s_info_text), "<1 min left | Ends %s",
+        snprintf(s_info_text, sizeof(s_info_text), "<1 min left \u00b7 Ends %s",
                  when);
       }
       prv_set_icons(s_icon_restart, s_icon_pause, s_icon_stop);
       break;
     }
     case STATE_PAUSED:
-      snprintf(s_info_text, sizeof(s_info_text), "%d min left | Paused",
+      snprintf(s_info_text, sizeof(s_info_text), "%d min left \u00b7 Paused",
                prv_minutes_left());
       prv_set_icons(s_icon_restart, s_icon_play, s_icon_stop);
       break;
     case STATE_DONE:
       prv_format_clock(s_end_time, when, sizeof(when));
-      snprintf(s_info_text, sizeof(s_info_text), "Time's up | Ended %s", when);
+      snprintf(s_info_text, sizeof(s_info_text), "Time's up \u00b7 Ended %s", when);
       prv_set_icons(s_icon_restart, NULL, s_icon_stop);
       break;
   }
   text_layer_set_text(s_info_layer, s_info_text);
 
   layer_mark_dirty(s_dial_layer);
+}
+
+// The phone sends the settings when Save is pressed on the settings page.
+static void prv_inbox_received_handler(DictionaryIterator *iterator,
+                                       void *context) {
+  const Tuple *numbers = dict_find(iterator, MESSAGE_KEY_NUMBERS_INSIDE);
+  if (numbers) {
+    s_numbers_inside = numbers->value->int32 == 1;
+  }
+  const Tuple *colour = dict_find(iterator, MESSAGE_KEY_WEDGE_COLOR);
+  if (colour) {
+    s_wedge_colour = GColorFromHEX(colour->value->int32);
+  }
+  prv_save();
+  prv_refresh();
 }
 
 // Once a minute, while the app is open.
@@ -542,6 +602,10 @@ static void prv_init(void) {
     }
   }
   wakeup_service_subscribe(prv_wakeup_handler);
+
+  // Listen for settings from the phone. The messages are tiny.
+  app_message_register_inbox_received(prv_inbox_received_handler);
+  app_message_open(SETTINGS_INBOX_SIZE, APP_MESSAGE_OUTBOX_SIZE_MINIMUM);
 
   s_window = window_create();
   window_set_window_handlers(s_window, (WindowHandlers){

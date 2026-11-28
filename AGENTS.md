@@ -1,8 +1,9 @@
 ## Project Overview
 
 Visual Timer is a Pebble Time 2 watchapp: a countdown timer that shows the time
-left as a red wedge on a dial, shrinking as time runs out. It is written in C
-and has no phone side. "Visual Timer" is a working name and may change.
+left as a coloured wedge on a dial, shrinking as time runs out. The watch side
+is written in C. The phone side (PebbleKit JS) only shows the settings page,
+built with Clay. "Visual Timer" is a working name and may change.
 
 The GitHub repository (`anna-filou/visual-timer`) is private for now. The owner
 wants it public before the app goes on the store. Remind them when the app is
@@ -77,6 +78,9 @@ The `--vnc` flag enables a VNC-based display backend that doesn't require X11.
 
 ```
 src/c/visual-timer.c   - The watch app
+src/pkjs/index.js      - Phone side: starts Clay, which shows the settings page and sends the choices
+src/pkjs/config.js     - The settings page, described for Clay
+src/pkjs/page-style.js - Button colours on the settings page (same as in 3 Tasks)
 resources/images/      - Action bar icons (plus, minus, play, pause, stop, restart)
 design/mockup.webp     - The owner's sketch of the three screens (a sketch, not to be followed exactly)
 notes/                 - The owner's preferences
@@ -105,8 +109,15 @@ name and images, set on the Developer Dashboard.
    the second. Do not add per-second updates or a background worker.
 5. **Storage**: duration, state, end time, seconds left (paused) and the wakeup
    ID are kept with `persist_*`.
-6. **Dial numbers sit outside the dial**, on white, because black text on the
-   red wedge is only 5.25:1 contrast.
+6. **Settings** (phone, Clay): dial numbers outside or inside the dial, and
+   the wedge colour (red by default). Clay sends them as `NUMBERS_INSIDE` and
+   `WEDGE_COLOR`; the watch keeps them with `persist_*`. Numbers outside sit
+   on white and the dial is smaller; numbers inside give a larger dial, and
+   the owner accepts lower contrast where the wedge passes under them.
+7. **Colour choices**: the picker offers 21 of the 64 Pebble colours, those
+   with at least 3:1 contrast against both the white dial and the black tick
+   marks, measured on the colours as the watch displays them. Check any new
+   colour the same way before adding it to the layout in `config.js`.
 
 ## SDK Documentation
 

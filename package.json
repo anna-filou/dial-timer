@@ -2,9 +2,13 @@
   "name": "visual-timer",
   "author": "PET Projects",
   "version": "1.0.0",
-  "keywords": ["pebble-app"],
+  "keywords": [
+    "pebble-app"
+  ],
   "private": true,
-  "dependencies": {},
+  "dependencies": {
+    "@rebble/clay": "^1.1.0"
+  },
   "pebble": {
     "displayName": "Visual Timer",
     "uuid": "6a621cbc-de0a-4915-8dfa-9f4c969f973f",
@@ -16,7 +20,10 @@
     "watchapp": {
       "watchface": false
     },
-    "messageKeys": [],
+    "messageKeys": [
+      "NUMBERS_INSIDE",
+      "WEDGE_COLOR"
+    ],
     "resources": {
       "media": [
         {
@@ -50,6 +57,9 @@
           "file": "images/action_bar_icon_restart.png"
         }
       ]
-    }
+    },
+    "capabilities": [
+      "configurable"
+    ]
   }
 }
