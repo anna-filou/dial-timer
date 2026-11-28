@@ -81,8 +81,7 @@ src/pkjs/page-style.js - Button colours on the settings page (same as in 3 Tasks
 resources/images/      - Launcher icon (menu_icon.png) and action bar icons (plus, minus, play, pause, stop, restart)
 design/mockup.webp     - The owner's sketch of the three screens (a sketch, not to be followed exactly)
 design/icons/          - Store icon (80x80): the launcher icon at twice its size, red wedge (#FF0000) on light red (#FF5555)
-design/banner-720x320.png - Store banner: three screenshots at full size with rounded corners (radius 14) in dark red borders (#AA0000, 8 wide, outer radius 14 + 8 = 22), no drawn watch: red and blue with the numbers outside, green in the middle with the numbers inside
-design/readme-screens.png - The image at the top of the README (four screenshots in a row)
+design/banner-720x320.png - Store banner, also shown at the top of the README (recipe in notes/preferences.md): three screenshots at full size with rounded corners (radius 14) in dark red borders (#AA0000, 8 wide, outer radius 14 + 8 = 22), no drawn watch: red and blue with the numbers outside, green in the middle with the numbers inside
 screenshots/           - Store screenshots (emery_*.png, 200x228), taken with the emulator clock set to 10:30
 notes/                 - The owner's preferences
 ```

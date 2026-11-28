@@ -4,7 +4,7 @@ See how much time is left at a glance. A Pebble Time 2 timer that shows the
 time left as a coloured wedge on a dial. The wedge shrinks as the time runs
 out.
 
-![Four screens: setting 20 minutes, 14 minutes left, the two-hour dial, and a blue wedge with the numbers inside the dial](design/readme-screens.png)
+![Three screens: a red 20-minute timer, a green one with 14 minutes left and the numbers inside the dial, and a blue one on the two-hour dial](design/banner-720x320.png)
 
 ## How it works
 
@@ -55,7 +55,7 @@ src/pkjs/index.js        phone side: starts the settings page
 src/pkjs/config.js       the settings page
 src/pkjs/page-style.js   button colours on the settings page
 resources/images/        launcher icon and action bar icons
-design/                  store icon, banner, README image and the first sketch
+design/                  store icon, banner and the first sketch
 screenshots/             store screenshots
 notes/                   preferences
 ```

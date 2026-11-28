@@ -51,3 +51,15 @@
 
 - Author name: PET Projects.
 - Credit the app that inspired mine.
+
+## Store banner
+
+- 720×320, on a flat colour that matches the store icon.
+- Three real screenshots at full size (200×228 on the Pebble Time 2), never shrunk or stretched.
+- Visual Timer shows the screens in plain borders, with no drawn watch around them.
+- Each screenshot has rounded corners and sits in a border. Use these sizes:
+  - Screenshot corner radius: 14.
+  - Border width: 8.
+  - Outer corner radius: 22. It is always the inner radius plus the border width, so the two curves run parallel.
+- The border is a darker shade of the background (dark red `#AA0000` on `#FF5555`), never black. Black looks like part of the screenshot.
+- Make the three screens differ so the banner looks balanced. In Visual Timer the outer two have the dial numbers outside and the middle one has them inside, in three colours.
