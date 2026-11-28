@@ -1,42 +1,68 @@
-# visual-timer
+# Visual Timer
 
-A Pebble watchapp/watchface written in C using the Pebble SDK.
+See how much time is left at a glance. A Pebble Time 2 timer that shows the
+time left as a coloured wedge on a dial. The wedge shrinks as the time runs
+out.
 
-## Building & running
+![A 20-minute timer, ready to start](screenshots/emery_1_set.png)
+
+## How it works
+
+- Plus and minus set the time in 5-minute steps, from 5 minutes to 2 hours.
+  Hold a button to go faster.
+- Play starts the timer. While it runs, the buttons are restart, pause and
+  stop.
+- Under the dial are the time of day, the time left and when the timer ends.
+- When the time is up, the watch vibrates three times, even if you have left
+  the app.
+- Timers longer than an hour use a two-hour dial.
+
+## Settings
+
+In the Pebble phone app you can put the dial numbers inside or outside the
+dial, and choose the colour of the wedge.
+
+## Battery
+
+The app does not count in the background. It stores the moment the timer ends
+and asks the watch to open the app at that moment. While the app is open, the
+screen is redrawn once a minute.
+
+## Design
+
+Built to look and feel like a stock Pebble app: system fonts, the standard
+action bar, and a settings page made with
+[Clay](https://github.com/pebble-dev/clay).
+
+## Building
+
+You need the [Pebble SDK](https://developer.repebble.com).
 
 ```sh
-pebble build                          # build for all targetPlatforms
-pebble install --emulator emery       # install on the emery emulator
-pebble install --phone <ip>           # install to a paired phone
+pebble package install @rebble/clay   # once, to fetch the settings library
+pebble build
+pebble install --emulator emery       # run in the emulator
+pebble install --cloudpebble          # or send to your own watch
 ```
 
-## Target platforms
-
-`targetPlatforms` in `package.json` controls which watches you build for. The
-modern Pebble hardware is **emery** (Pebble Time 2), **gabbro** (Pebble Round
-2), and **flint** (Pebble 2 Duo); the original Pebble platforms (aplite,
-basalt, chalk, diorite) are included by default for backwards compatibility.
-
-With `"flexible": true` beside it, `rect` and `round` build one binary for every
-display of that shape, in colour and in black and white, so the app also fills
-the display of watches newer than the SDK. Lay out from the window bounds rather
-than from a display size, and ask `platform_has_feature()` for what a watch has.
-Run `pebble doctor` to find what ties the source to one display.
+The app is built for Pebble Time 2 (`emery`) only.
 
 ## Project layout
 
 ```
-src/c/           C source for the watchapp
-src/pkjs/        PebbleKit JS (phone-side) source, if any
-worker_src/c/    Background worker source, if any
-resources/       Images, fonts, and other bundled resources
-package.json     Project metadata (UUID, platforms, resources, message keys)
-wscript          Build rules — usually no need to edit
+src/c/visual-timer.c     the watch app
+src/pkjs/index.js        phone side: starts the settings page
+src/pkjs/config.js       the settings page
+src/pkjs/page-style.js   button colours on the settings page
+resources/images/        launcher icon and action bar icons
+design/                  store icon and the first sketch
+screenshots/             screenshots
+notes/                   preferences
 ```
 
-By default this project is configured as a watchapp. To make it a watchface,
-set `pebble.watchapp.watchface` to `true` in `package.json`.
+## Credits
 
-## Documentation
-
-Full SDK docs, tutorials, and API reference: <https://developer.repebble.com>
+- Inspired by the Time Timer. Visual Timer is not affiliated with Time Timer
+  LLC.
+- The play and pause icons follow Pebble's own system icons. The others are
+  drawn to match them.
