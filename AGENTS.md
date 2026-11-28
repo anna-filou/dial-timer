@@ -1,12 +1,8 @@
 ## Project Overview
 
 Visual Timer is a Pebble Time 2 watchapp: a countdown timer that shows the time
-left as a coloured wedge on a dial, shrinking as time runs out. The watch side
-is written in C. "Visual Timer" is a working name and may change.
-
-The timer itself is not built yet. The code is still the starter app that
-`pebble new-project` generates. Ask the owner how it should work before writing
-app code.
+left as a red wedge on a dial, shrinking as time runs out. It is written in C
+and has no phone side. "Visual Timer" is a working name and may change.
 
 The GitHub repository (`anna-filou/visual-timer`) is private for now. The owner
 wants it public before the app goes on the store. Remind them when the app is
@@ -80,8 +76,8 @@ The `--vnc` flag enables a VNC-based display backend that doesn't require X11.
 ## Project Structure
 
 ```
-src/c/visual-timer.c   - The watch app (still the starter app)
-src/pkjs/index.js      - Phone side (starter file; remove it if the timer never needs the phone)
+src/c/visual-timer.c   - The watch app
+resources/images/      - Action bar icons (plus, minus, play, pause, stop, restart)
 design/mockup.webp     - The owner's sketch of the three screens (a sketch, not to be followed exactly)
 notes/                 - The owner's preferences
 ```
@@ -94,11 +90,23 @@ name and images, set on the Developer Dashboard.
 
 ## Architecture
 
-The application follows the standard Pebble app architecture:
-
-1. **Main Entry Point**: `src/c` - The `main()` function initializes the app and starts the event loop
-2. **Window Management**: Single window app with text layer for displaying button press feedback
-3. **Event Handling**: Button click handlers registered via `prv_click_config_provider` for UP, DOWN, and SELECT buttons
+1. **One window**: a stock `ActionBarLayer` beside the buttons, a custom layer
+   that draws the dial (wedge, tick marks, four numbers), and two text layers:
+   the time of day, and a line such as "20 min left | Ends 10:50".
+2. **Four screens**: setting (plus / play / minus), running (restart / pause /
+   stop), paused (restart / play / stop) and time's up (restart / stop).
+   Plus and minus move 5 minutes and repeat while held. Range: 5 to 120
+   minutes. Stop returns to the duration that was chosen.
+3. **Dial scale**: one hour for timers up to 60 minutes, two hours above. It is
+   fixed by the chosen duration, so it never changes while a timer runs.
+4. **Battery**: the app never counts. It stores the end time and schedules one
+   `Wakeup` for it, so the timer ends after the app is closed. While open, it
+   redraws once a minute (`MINUTE_UNIT`), and an `AppTimer` ends the timer to
+   the second. Do not add per-second updates or a background worker.
+5. **Storage**: duration, state, end time, seconds left (paused) and the wakeup
+   ID are kept with `persist_*`.
+6. **Dial numbers sit outside the dial**, on white, because black text on the
+   red wedge is only 5.25:1 contrast.
 
 ## SDK Documentation
 
