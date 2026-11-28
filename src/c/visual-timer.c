@@ -71,8 +71,9 @@ static const uint32_t TIME_UP_VIBRATION[] = {400, 200, 400, 200, 400};
 
 #define CLOCK_BOX_TOP 162     // the time of day
 #define CLOCK_BOX_HEIGHT 36
-#define INFO_BOX_TOP 197      // "20 min left · Ends 10:50"
+#define INFO_BOX_TOP 197      // "20m left · Ends 10:50"
 #define INFO_BOX_HEIGHT 22
+#define INFO_GAP 4            // space between the bold and the regular part
 
 // ---------------------------------------------------------------------------
 // The timer
@@ -100,12 +101,13 @@ static Window *s_window;
 static ActionBarLayer *s_action_bar;
 static Layer *s_dial_layer;
 static TextLayer *s_clock_layer;
-static TextLayer *s_info_layer;
+static Layer *s_info_layer;
 static GBitmap *s_icon_plus, *s_icon_minus, *s_icon_play, *s_icon_pause,
     *s_icon_stop, *s_icon_restart;
 
 static char s_clock_text[8];
-static char s_info_text[40];
+static char s_info_main[24];  // bold: "1h 15m left"
+static char s_info_rest[24];  // regular: "· Ends 10:50"
 
 static void prv_refresh(void);
 
@@ -458,6 +460,50 @@ static void prv_set_icons(GBitmap *top, GBitmap *middle, GBitmap *bottom) {
   }
 }
 
+// Writes the time left: "20m left", "1h 15m left" or "2h left".
+static void prv_format_time_left(int minutes, char *buffer, size_t size) {
+  const int hours = minutes / 60;
+  const int rest = minutes % 60;
+  if (hours == 0) {
+    snprintf(buffer, size, "%dm left", rest);
+  } else if (rest == 0) {
+    snprintf(buffer, size, "%dh left", hours);
+  } else {
+    snprintf(buffer, size, "%dh %dm left", hours, rest);
+  }
+}
+
+// The line under the clock: the time left in bold, then the end time in
+// regular weight. A text layer has one font only, so the two parts are drawn
+// here, side by side and centred together.
+static void prv_info_update_proc(Layer *layer, GContext *ctx) {
+  const GRect bounds = layer_get_bounds(layer);
+  const GFont bold = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
+  const GFont regular = fonts_get_system_font(FONT_KEY_GOTHIC_18);
+  const int main_width =
+      graphics_text_layout_get_content_size(s_info_main, bold, bounds,
+                                            GTextOverflowModeTrailingEllipsis,
+                                            GTextAlignmentLeft)
+          .w;
+  const int rest_width =
+      graphics_text_layout_get_content_size(s_info_rest, regular, bounds,
+                                            GTextOverflowModeTrailingEllipsis,
+                                            GTextAlignmentLeft)
+          .w;
+  const int main_x = (bounds.size.w - main_width - INFO_GAP - rest_width) / 2;
+  const int rest_x = main_x + main_width + INFO_GAP;
+
+  graphics_context_set_text_color(ctx, GColorBlack);
+  graphics_draw_text(ctx, s_info_main, bold,
+                     GRect(main_x, 0, bounds.size.w - main_x, bounds.size.h),
+                     GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft,
+                     NULL);
+  graphics_draw_text(ctx, s_info_rest, regular,
+                     GRect(rest_x, 0, bounds.size.w - rest_x, bounds.size.h),
+                     GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft,
+                     NULL);
+}
+
 // Brings everything on the screen up to date.
 static void prv_refresh(void) {
   if (!s_dial_layer) {
@@ -471,38 +517,39 @@ static void prv_refresh(void) {
 
   switch (s_state) {
     case STATE_SET:
+      prv_format_time_left(s_duration_min, s_info_main, sizeof(s_info_main));
       prv_format_clock(now + s_duration_min * SECONDS_PER_MINUTE, when,
                        sizeof(when));
-      snprintf(s_info_text, sizeof(s_info_text), "%d min left \u00b7 Ends %s",
-               s_duration_min, when);
+      snprintf(s_info_rest, sizeof(s_info_rest), "\u00b7 Ends %s", when);
       prv_set_icons(s_icon_plus, s_icon_play, s_icon_minus);
       break;
     case STATE_RUNNING: {
       const int minutes = prv_minutes_left();
-      prv_format_clock(s_end_time, when, sizeof(when));
       if (minutes > 0) {
-        snprintf(s_info_text, sizeof(s_info_text), "%d min left \u00b7 Ends %s",
-                 minutes, when);
+        prv_format_time_left(minutes, s_info_main, sizeof(s_info_main));
       } else {
-        snprintf(s_info_text, sizeof(s_info_text), "<1 min left \u00b7 Ends %s",
-                 when);
+        snprintf(s_info_main, sizeof(s_info_main), "<1m left");
       }
+      prv_format_clock(s_end_time, when, sizeof(when));
+      snprintf(s_info_rest, sizeof(s_info_rest), "\u00b7 Ends %s", when);
       prv_set_icons(s_icon_restart, s_icon_pause, s_icon_stop);
       break;
     }
     case STATE_PAUSED:
-      snprintf(s_info_text, sizeof(s_info_text), "%d min left \u00b7 Paused",
-               prv_minutes_left());
+      prv_format_time_left(prv_minutes_left(), s_info_main,
+                           sizeof(s_info_main));
+      snprintf(s_info_rest, sizeof(s_info_rest), "\u00b7 Paused");
       prv_set_icons(s_icon_restart, s_icon_play, s_icon_stop);
       break;
     case STATE_DONE:
+      snprintf(s_info_main, sizeof(s_info_main), "Time's up");
       prv_format_clock(s_end_time, when, sizeof(when));
-      snprintf(s_info_text, sizeof(s_info_text), "Time's up \u00b7 Ended %s", when);
+      snprintf(s_info_rest, sizeof(s_info_rest), "\u00b7 Ended %s", when);
       prv_set_icons(s_icon_restart, NULL, s_icon_stop);
       break;
   }
-  text_layer_set_text(s_info_layer, s_info_text);
 
+  layer_mark_dirty(s_info_layer);
   layer_mark_dirty(s_dial_layer);
 }
 
@@ -563,20 +610,22 @@ static void prv_window_load(Window *window) {
   layer_set_update_proc(s_dial_layer, prv_dial_update_proc);
   layer_add_child(window_layer, s_dial_layer);
 
-  // The time of day, and under it the time left and the end time.
+  // The time of day, and under it the line with the time left and the end
+  // time.
   s_clock_layer = prv_create_text_layer(
       window_layer, GRect(0, CLOCK_BOX_TOP, content_width, CLOCK_BOX_HEIGHT),
       FONT_KEY_LECO_32_BOLD_NUMBERS);
-  s_info_layer = prv_create_text_layer(
-      window_layer, GRect(0, INFO_BOX_TOP, content_width, INFO_BOX_HEIGHT),
-      FONT_KEY_GOTHIC_18_BOLD);
+  s_info_layer = layer_create(
+      GRect(0, INFO_BOX_TOP, content_width, INFO_BOX_HEIGHT));
+  layer_set_update_proc(s_info_layer, prv_info_update_proc);
+  layer_add_child(window_layer, s_info_layer);
 
   prv_refresh();
 }
 
 static void prv_window_unload(Window *window) {
   text_layer_destroy(s_clock_layer);
-  text_layer_destroy(s_info_layer);
+  layer_destroy(s_info_layer);
   layer_destroy(s_dial_layer);
   s_dial_layer = NULL;
   action_bar_layer_destroy(s_action_bar);
