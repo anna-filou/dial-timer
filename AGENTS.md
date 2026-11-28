@@ -5,7 +5,7 @@ left as a coloured wedge on a dial, shrinking as time runs out. The watch side
 is written in C. The phone side (PebbleKit JS) only shows the settings page,
 built with Clay. "Visual Timer" is a working name and may change.
 
-The GitHub repository (`anna-filou/visual-timer`) is private for now. The owner
+The GitHub repository (`anna-filou/visual-timer`) is private for now (MIT licence). The owner
 wants it public before the app goes on the store. Remind them when the app is
 done, and switch it only with their yes:
 `gh repo edit anna-filou/visual-timer --visibility public --accept-visibility-change-consequences`
@@ -84,7 +84,9 @@ src/pkjs/page-style.js - Button colours on the settings page (same as in 3 Tasks
 resources/images/      - Launcher icon (menu_icon.png) and action bar icons (plus, minus, play, pause, stop, restart)
 design/mockup.webp     - The owner's sketch of the three screens (a sketch, not to be followed exactly)
 design/icons/          - Store icon (80x80): the launcher icon at twice its size, red wedge (#FF0000) on light red (#FF5555)
-screenshots/           - Screenshots (emery_*.png, 200x228)
+design/banner-720x320.png - Store banner: the watch drawings from the 3 Tasks banner with Visual Timer screenshots
+design/readme-screens.png - The image at the top of the README (four screenshots in a row)
+screenshots/           - Store screenshots (emery_*.png, 200x228), taken with the emulator clock set to 10:30
 notes/                 - The owner's preferences
 ```
 
