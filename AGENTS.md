@@ -172,7 +172,12 @@ here and copy the section to the other repos.
   `FONT_KEY_GOTHIC_28` on emery and gabbro and `FONT_KEY_GOTHIC_24_BOLD`
   elsewhere, and the 80x80 box 42 px from the top on emery. The sparkles fly
   up to 15 px above and 26 px right of the 80x80 box, so draw the frames in a
-  layer larger than the box, or they are cut off. The system's layout is in
+  layer larger than the box, or they are cut off. Time the frames with an
+  `Animation` (duration `gdraw_command_sequence_get_total_duration`, frame
+  from `gdraw_command_sequence_get_frame_by_elapsed`), not by counting
+  timer calls, which runs slow, nor with `time_ms`, which jumps in the
+  emulator. The system closes the screen when the animation ends (at least
+  1 s), so about 1.5 s for the star. The system's layout is in
   PebbleOS `pebble/src/ui/dialogs/simple_dialog.c` and
   `pebble/src/shell/system_theme_style.c`; its screens are in
   `pebble/tests/unit/support/test_images/test_simple_dialog__*`.
