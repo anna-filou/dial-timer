@@ -161,8 +161,21 @@ here and copy the section to the other repos.
 - Action bar icons: the "App Assets" page (see notes/preferences.md).
 - System animations (the smiling star on "Done", sent, deleted, alarm...):
   the `pdc-sequence` example, github.com/pebble-examples/pdc-sequence (MIT).
-  Add a `.pdc` as a `raw` resource and play it with
-  `gdraw_command_sequence_*`. They are black on white.
+  They are the same files as the watch's own (PebbleOS
+  `pebble/resources/normal/snowy/images/animated_pdcs/`): vector frames, not
+  GIFs. Add a `.pdc` as a `raw` resource and play it with
+  `gdraw_command_sequence_*`. They are black lines with a white fill.
+- To look like the watch's own result screens ("Alarm Deleted", "Snooze
+  delay set"): show the animation on a coloured background (the system uses
+  green for confirmations; Notes++ uses the lighter `GColorScreaminGreen` for
+  contrast; white on black-and-white watches), with the text in
+  `FONT_KEY_GOTHIC_28` on emery and gabbro and `FONT_KEY_GOTHIC_24_BOLD`
+  elsewhere, and the 80x80 box 42 px from the top on emery. The sparkles fly
+  up to 15 px above and 26 px right of the 80x80 box, so draw the frames in a
+  layer larger than the box, or they are cut off. The system's layout is in
+  PebbleOS `pebble/src/ui/dialogs/simple_dialog.c` and
+  `pebble/src/shell/system_theme_style.c`; its screens are in
+  `pebble/tests/unit/support/test_images/test_simple_dialog__*`.
 - The watch's own icons (bell, alarm clock, timeline icons) are SVGs in
   github.com/coredevices/PebbleOS, `pebble/resources/normal/base/images/`
   (Apache 2.0). The 25x25 ones are drawn on a pixel grid: rendered 1:1 in a
