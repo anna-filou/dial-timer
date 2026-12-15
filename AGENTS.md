@@ -90,8 +90,9 @@ notes/                 - The owner's preferences
 ## Configuration
 
 This is a watchapp (`"watchface": false` in package.json). The name on the
-watch is `displayName`; the author is `author`. The store listing has its own
-name and images, set on the Developer Dashboard.
+watch is `displayName` when the app is sideloaded; installed from the store,
+it is the store listing's App name (see "App names" below). The author is
+`author`. The store listing's images are set on the Developer Dashboard.
 
 ## Architecture
 
@@ -131,6 +132,20 @@ here and copy the section to the other repos.
 - Give every build you send to the owner a new `version` in package.json
   (and package-lock.json). The Pebble app keeps an installed app whose
   version hasn't changed, so the owner goes on testing the old build.
+
+### App names
+
+- An app installed from the Pebble store shows the store listing's "App
+  name" in the watch's launcher, not `displayName` from package.json. The
+  Pebble app builds the watch's entry for the app from the store's locker
+  (`appName = title` in libpebble3 `database/entity/LockerEntry.kt`, in
+  github.com/coredevices/mobileapp). `displayName` is used only for a
+  sideloaded .pbw (the emulator, `pebble install --phone`, a .pbw opened on
+  the phone), so the emulator never shows the store name.
+- So the two names are not independent: make the store App name the name
+  you want on the watch (short, as `displayName`), and put search words in
+  the short description and description. Notes++ was first listed as
+  "Notes++: Dictated Notes & Reminders", and the launcher showed all of it.
 
 ### Permissions (Pebble app on the phone)
 

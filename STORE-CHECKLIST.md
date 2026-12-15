@@ -6,7 +6,7 @@ Submit on the Developer Dashboard: https://developer.repebble.com/dashboard
 
 ## App
 
-- [x] `package.json`: `displayName` (name on the watch), `author`, a new `version` (a version can never be reused), `targetPlatforms` (emery)
+- [x] `package.json`: `displayName` (name on the watch when sideloaded; the store App name must match it), `author`, a new `version` (a version can never be reused), `targetPlatforms` (emery)
 - [x] Launcher icon: 25×25 PNG, `resources/images/menu_icon.png`, `"menuIcon": true` in `package.json`. Must look right in the watch's app list, selected and not
 - [x] Only the capabilities the app uses (location, internet domains, etc.)
 - [x] Release build: `pebble build`, tested on the watch
