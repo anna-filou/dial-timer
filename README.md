@@ -1,5 +1,7 @@
 # Dial Timer
 
+[![Get it on the Pebble App Store](https://img.shields.io/badge/Get_it_on-Pebble_App_Store-FF5555)](https://apps.repebble.com/dial-timer_fabf7a02a422415e9841977d)
+
 See how much time is left at a glance. A Pebble Time 2 timer that shows the
 time left as a coloured wedge on a dial. The wedge shrinks as the time runs
 out.
