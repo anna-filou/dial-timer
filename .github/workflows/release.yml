@@ -1,0 +1,104 @@
+# Builds the app and publishes it as a GitHub release with the .pbw attached.
+# The same file is in every PET Projects app; it takes the app's name and
+# version from package.json.
+#
+# Two ways to release (bump "version" in package.json first):
+#
+# 1. Actions → Release → Run workflow. It builds the branch you pick (main),
+#    then makes the tag and release v<version>, for example v2.0.9. It stops
+#    if that release already exists.
+# 2. Releases → Draft a new release on github.com, with the tag v<version>.
+#    When you publish it, this builds that tag and attaches the .pbw. The tag
+#    must match the version in package.json.
+#
+# Release notes, first match wins: the notes typed in when running it (1),
+# CHANGELOG-<version>.md if the repo has one, the notes written on github.com
+# (2), or GitHub's list of the changes since the last release (1).
+#
+# The Pebble tool and SDK versions are pinned so a release builds the same
+# way as the last one. Raise them here when the SDK is updated.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: "Release notes (leave empty to use CHANGELOG-<version>.md or list the changes since the last release)"
+        required: false
+        default: ""
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PEBBLE_TOOL: "5.4.0"
+      PEBBLE_SDK: "4.44"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Read the version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          {
+            echo "VERSION=$VERSION"
+            echo "TAG=v$VERSION"
+            # The file name: the name on the watch in lower case, "+" spelt
+            # out ("Notes++" gives notes-plus-plus-2.0.9.pbw).
+            echo "NAME=$(node -p "require('./package.json').pebble.displayName.toLowerCase().replace(/[+]/g, '-plus').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')")"
+            echo "TITLE=$(node -p "require('./package.json').pebble.displayName")"
+          } >> "$GITHUB_ENV"
+          if [ -n "$RELEASE_TAG" ]; then
+            if [ "$RELEASE_TAG" != "v$VERSION" ]; then
+              echo "::error::The tag $RELEASE_TAG doesn't match version $VERSION in package.json."
+              exit 1
+            fi
+          elif gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "::error::v$VERSION is already released. Bump the version in package.json first."
+            exit 1
+          fi
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install the Pebble tool and SDK
+        run: |
+          uv tool install "pebble-tool==$PEBBLE_TOOL" --python 3.13
+          yes | pebble sdk install "$PEBBLE_SDK"
+          pebble --version
+
+      - name: Build
+        run: |
+          pebble build
+          cp build/*.pbw "$NAME-$VERSION.pbw"
+
+      - name: Publish
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          if [ -n "$NOTES" ]; then
+            printf '%s\n' "$NOTES" > notes.md
+          elif [ -f "CHANGELOG-$VERSION.md" ]; then
+            cp "CHANGELOG-$VERSION.md" notes.md
+          fi
+          if [ "${{ github.event_name }}" = "release" ]; then
+            gh release upload "$TAG" "$NAME-$VERSION.pbw" --clobber
+            if [ -f notes.md ]; then gh release edit "$TAG" --notes-file notes.md; fi
+          else
+            if [ -f notes.md ]; then set -- --notes-file notes.md; else set -- --generate-notes; fi
+            gh release create "$TAG" "$NAME-$VERSION.pbw" \
+              --title "$TITLE $VERSION" --target "$GITHUB_SHA" "$@"
+          fi
