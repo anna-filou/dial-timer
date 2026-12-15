@@ -16,7 +16,9 @@
 # (2), or GitHub's list of the changes since the last release (1).
 #
 # The Pebble tool and SDK versions are pinned so a release builds the same
-# way as the last one. Raise them here when the SDK is updated.
+# way as the last one. Raise them here when the SDK is updated. The actions
+# are on versions made for Node 24 (GitHub retired Node 20 for actions);
+# raise them when GitHub warns that one runs on an old Node.
 
 name: Release
 
@@ -40,12 +42,15 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       PEBBLE_TOOL: "5.4.0"
       PEBBLE_SDK: "4.44"
+      # The Pebble tool's own code (libpebble2) is older than Python 3.13 and
+      # prints SyntaxWarnings that are not about the app.
+      PYTHONWARNINGS: "ignore::SyntaxWarning"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.release.tag_name || github.ref }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -72,7 +77,12 @@ jobs:
             exit 1
           fi
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          # The Pebble tool's versions are pinned in this file, so its cache
+          # is good until this file changes. (The repo has no Python files
+          # for setup-uv to watch.)
+          cache-dependency-glob: .github/workflows/release.yml
 
       - name: Install the Pebble tool and SDK
         run: |
