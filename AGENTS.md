@@ -120,6 +120,80 @@ name and images, set on the Developer Dashboard.
    marks, measured on the colours as the watch displays them. Check any new
    colour the same way before adding it to the layout in `config.js`.
 
+## Lessons from all PET Projects apps
+
+This section is the same in every PET Projects Pebble repo (3 Tasks, Dial
+Timer, Notes++). When you learn something that applies to every app, add it
+here and copy the section to the other repos.
+
+### Releasing
+
+- Give every build you send to the owner a new `version` in package.json
+  (and package-lock.json). The Pebble app keeps an installed app whose
+  version hasn't changed, so the owner goes on testing the old build.
+
+### Permissions (Pebble app on the phone)
+
+- SDK 4.44 builds every app with `manifestVersion` 2, so the Pebble app
+  checks permissions. Declare each one the app uses in `usesPermissions` in
+  the `pebble` block of package.json, with a `reason` (a short sentence
+  about what the app does with it). Then the Pebble app asks when the app is
+  installed. An undeclared permission is only asked about when the app
+  first uses it, and that first use fails, often silently: Notes++ lost its
+  first timeline pin this way while the watch said "Reminder set".
+- Check the built app with `unzip -p build/*.pbw appinfo.json`.
+- The rules are in the SDK docs' plugins guide:
+  https://developer.repebble.com/guides/plugins/preview.md, "Permissions".
+  `Pebble.permissions.query(name)` (a Promise of "granted", "denied" or
+  "prompt") tells the phone side where it stands.
+- The Pebble app's source is public: github.com/coredevices/mobileapp
+  (permissions in `libpebble3/.../permissions/`).
+
+### Timeline
+
+- There is no timeline web API any more. The phone side adds pins with
+  `Pebble.insertTimelinePin(pin)` (local pins; needs the `Timeline`
+  permission) and removes them with `Pebble.deleteTimelinePin(id)`.
+  https://developer.repebble.com/guides/pebble-timeline/timeline-local-pins.md
+
+### Official icons and animations
+
+- Action bar icons: the "App Assets" page (see notes/preferences.md).
+- System animations (the smiling star on "Done", sent, deleted, alarm...):
+  the `pdc-sequence` example, github.com/pebble-examples/pdc-sequence (MIT).
+  Add a `.pdc` as a `raw` resource and play it with
+  `gdraw_command_sequence_*`. They are black on white.
+- The watch's own icons (bell, alarm clock, timeline icons) are SVGs in
+  github.com/coredevices/PebbleOS, `pebble/resources/normal/base/images/`
+  (Apache 2.0). The 25x25 ones are drawn on a pixel grid: rendered 1:1 in a
+  browser and made black on transparent, they become clean PNGs. Credit them
+  in the README.
+
+### The emulator in a headless cloud session
+
+- If `pebble install` ends with `[Errno 111] Connection refused`, pypkjs
+  could not listen on IPv6. Change `pywsgi.WSGIServer(("", self.port)` to
+  `("127.0.0.1", self.port)` in the installed `pypkjs/runner/websocket.py`.
+  A tooling problem, not an app problem.
+- If an install fails with "Failed to find an available port", an old
+  `qemu-pebble` is still running that `pebble kill` didn't stop: stop it by
+  its process id.
+- Touches arrive at (0, 0) whatever is tapped, so touch layouts can't be
+  tapped in the emulator.
+- Fake dictation: run `pebble transcribe --emulator emery --vnc "some text"`
+  in the background, then start dictation in the app. Stop any earlier
+  `pebble transcribe` first, or the next dictation hangs.
+- The settings page can be driven with Playwright: set `BROWSER` to a script
+  that receives the page's URL, then run `pebble emu-app-config`. The
+  emulator wraps Clay pages in an iframe; the page itself is the URL's `#`
+  part, with `$$RETURN_TO$$` replaced by the `return_to` parameter.
+- The emulator's phone (pypkjs) makes timeline pins (DOWN from the watchface
+  shows them) but has no permissions: everything is allowed.
+- `pebble emu-bt-connection --connected no` does not cut the app off from
+  the emulator's phone. Killing pypkjs stops buttons and screenshots too.
+  To test "no answer from the phone", use a temporary build whose phone
+  side doesn't answer.
+
 ## SDK Documentation
 
 The full Pebble SDK documentation is available at https://developer.repebble.com.
