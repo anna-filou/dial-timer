@@ -30,3 +30,13 @@ Submit on the Developer Dashboard: https://developer.repebble.com/dashboard
 ## Release
 
 - [x] Upload the `.pbw` on the dashboard (new apps: create the listing; updates: the app → **New Release**)
+
+## After publishing
+
+- [x] Store badge at the top of `README.md`, linking to the store page. Use the app's link from the store (`https://apps.repebble.com/<name>_<id>`) and the hex of the store icon's background (`FF5555`):
+
+  ```markdown
+  [![Get it on the Pebble App Store](https://img.shields.io/badge/Get_it_on-Pebble_App_Store-COLOUR)](STORE_LINK)
+  ```
+
+  Pebble has no official store badge; this is a shields.io badge (an image built from its URL: `Get_it_on` is the left text, `Pebble_App_Store` the right text, `_` is a space, the last part is the colour).
