@@ -188,3 +188,7 @@ pebble emu-button click up --repeat 3 --interval 100
 ## AI Code Review Guidelines
 
 - Once you think you've fulfilled the user's request, ask yourself if you see any issues with the current screenshot, and if there are any differences between the screenshot and the reference image or the user's description. If so, fix them.
+
+## Store submission
+
+Before submitting to the Pebble store or releasing an update, work through `STORE-CHECKLIST.md` and tick what is done.
