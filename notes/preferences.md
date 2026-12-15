@@ -11,6 +11,7 @@ This file stands on its own. It should make sense without my repositories or ear
 - No empty black bands at the top or edges of the screen.
 - Bold for the main text, regular weight for secondary text.
 - Make text quieter with weight and size, not with grey.
+- Typographic apostrophes and quotes in text the user reads: ’ not ', “ ” not " (couldn’t, note’s, “Call mum tomorrow”).
 - Line things up: text on a shared left edge, rows and icons level with the physical buttons.
 - A custom icon only if it matches the system icon style exactly.
 - Short name on the watch, so the launcher never cuts it off.

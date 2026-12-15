@@ -55,7 +55,7 @@ The app is built for Pebble Time 2 (`emery`) only.
 src/c/visual-timer.c     the watch app
 src/pkjs/index.js        phone side: starts the settings page
 src/pkjs/config.js       the settings page
-src/pkjs/page-style.js   button colours on the settings page
+src/pkjs/page-style.js   settings page: button colours, full-width items
 resources/images/        launcher icon and action bar icons
 design/                  store icon, banner and the first sketch
 screenshots/             store screenshots

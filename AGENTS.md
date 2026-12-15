@@ -78,7 +78,7 @@ The `--vnc` flag enables a VNC-based display backend that doesn't require X11.
 src/c/visual-timer.c   - The watch app
 src/pkjs/index.js      - Phone side: starts Clay, which shows the settings page and sends the choices
 src/pkjs/config.js     - The settings page, described for Clay
-src/pkjs/page-style.js - Button colours on the settings page (same as in 3 Tasks)
+src/pkjs/page-style.js - Settings page fixes over stock Clay: button colours, full-width items (same as in 3 Tasks; see "Settings page (Clay)")
 resources/images/      - Launcher icon (menu_icon.png) and action bar icons (plus, minus, play, pause, stop, restart), all on a 14x16 canvas (rules in notes/preferences.md)
 design/mockup.webp     - The owner's sketch of the three screens (a sketch, not to be followed exactly)
 design/icons/          - Store icons, 80x80 and 144x144: the launcher icon enlarged (2x and 4x), red wedge (#FF0000) on light red (#FF5555)
@@ -161,13 +161,55 @@ here and copy the section to the other repos.
 - Action bar icons: the "App Assets" page (see notes/preferences.md).
 - System animations (the smiling star on "Done", sent, deleted, alarm...):
   the `pdc-sequence` example, github.com/pebble-examples/pdc-sequence (MIT).
-  Add a `.pdc` as a `raw` resource and play it with
-  `gdraw_command_sequence_*`. They are black on white.
+  They are the same files as the watch's own (PebbleOS
+  `pebble/resources/normal/snowy/images/animated_pdcs/`): vector frames, not
+  GIFs. Add a `.pdc` as a `raw` resource and play it with
+  `gdraw_command_sequence_*`. They are black lines with a white fill.
+- To look like the watch's own result screens ("Alarm Deleted", "Snooze
+  delay set"): show the animation on a coloured background (the system uses
+  green for confirmations; Notes++ uses the lighter `GColorScreaminGreen` for
+  contrast; white on black-and-white watches), with the text in
+  `FONT_KEY_GOTHIC_28` on emery and gabbro and `FONT_KEY_GOTHIC_24_BOLD`
+  elsewhere, and the 80x80 box 42 px from the top on emery. The sparkles fly
+  up to 15 px above and 26 px right of the 80x80 box, so draw the frames in a
+  layer larger than the box, or they are cut off. Time the frames with an
+  `Animation` (duration `gdraw_command_sequence_get_total_duration`, frame
+  from `gdraw_command_sequence_get_frame_by_elapsed`), not by counting
+  timer calls, which runs slow, nor with `time_ms`, which jumps in the
+  emulator. The system closes the screen when the animation ends (at least
+  1 s), so about 1.5 s for the star. The system's layout is in
+  PebbleOS `pebble/src/ui/dialogs/simple_dialog.c` and
+  `pebble/src/shell/system_theme_style.c`; its screens are in
+  `pebble/tests/unit/support/test_images/test_simple_dialog__*`.
 - The watch's own icons (bell, alarm clock, timeline icons) are SVGs in
   github.com/coredevices/PebbleOS, `pebble/resources/normal/base/images/`
   (Apache 2.0). The 25x25 ones are drawn on a pixel grid: rendered 1:1 in a
   browser and made black on transparent, they become clean PNGs. Credit them
   in the README.
+
+### Settings page (Clay)
+
+- Start every Clay settings page from `src/pkjs/page-style.js` in 3 Tasks or
+  Dial Timer (in Notes++ the same rules are part 1 and 3 of
+  `page-script.js`). Pass it to Clay as the custom function:
+  `new Clay(clayConfig, pageStyle)`. It is a template: copy it whole.
+- What it fixes: Clay pads every item in a section 0.75rem on each side, and
+  each component's own style removes that padding again (selects, toggles,
+  inputs, colours, sliders) with a rule of the same strength. In the Pebble
+  app on the phone, Clay's main stylesheet can end up after those rules, so
+  they lose and the items look nested twice, with tap highlights that stop
+  short of the section's edges (Carbon Weather has the same fault). The
+  template's rules are one class (or the form's id) stronger, so they win in
+  any order. It also gives primary buttons (Save) black text on a lighter
+  orange, for contrast.
+- A custom component (such as `textarea.js`) that should span its section
+  needs the same strength: `.section > .component.component-<name>
+  { padding: 0; }`.
+- Desktop browsers show the page correctly either way, so test the phone's
+  order: dump the page (see "The emulator in a headless cloud session"),
+  open it with Playwright, move the longest `<style>` to the end of `<head>`
+  and check that `getComputedStyle` gives each `.section > .component` the
+  padding it had before.
 
 ### The emulator in a headless cloud session
 
