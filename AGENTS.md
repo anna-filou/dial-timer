@@ -124,8 +124,9 @@ it is the store listing's App name (see "App names" below). The author is
 ## Lessons from all PET Projects apps
 
 This section is the same in every PET Projects Pebble repo (3 Tasks, Dial
-Timer, Notes++, 7 Min Workout and Work It). When you learn something that
-applies to every app, add it here and copy the section to the other repos.
+Timer, Notes++, 7 Min Workout and Work It, Carbon Weather). When you learn
+something that applies to every app, add it here and copy the section to the
+other repos.
 
 ### Releasing
 
@@ -135,11 +136,12 @@ applies to every app, add it here and copy the section to the other repos.
 - The Release action (`.github/workflows/release.yml`, the same in every
   PET Projects app) builds the .pbw and publishes the GitHub release
   v<version> with it. A session can start it:
-  `gh api -X POST repos/anna-filou/<repo>/actions/workflows/release.yml/dispatches -f ref=main`.
+  `gh api -X POST repos/anna-filou/<repo>/actions/workflows/release.yml/dispatches -f ref=<default branch>`
+  (main; master in Carbon Weather).
   (In a repo with several apps, add `-f "inputs[app]=<folder in apps>"`;
   the release is then <folder>-v<version>.)
   Run it when the owner asks. After a batch of requested changes is done
-  (on main, with a new `version` and a `CHANGELOG-<version>.md`, which
+  (on the default branch, with a new `version` and a `CHANGELOG-<version>.md`, which
   becomes the release notes), propose running it. It stops if v<version>
   is already released. Afterwards check the run (`actions/runs`), its
   warnings (the job's annotations and log), and that the release has the
