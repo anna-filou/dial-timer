@@ -124,8 +124,8 @@ it is the store listing's App name (see "App names" below). The author is
 ## Lessons from all PET Projects apps
 
 This section is the same in every PET Projects Pebble repo (3 Tasks, Dial
-Timer, Notes++). When you learn something that applies to every app, add it
-here and copy the section to the other repos.
+Timer, Notes++, 7 Min Workout and Work It). When you learn something that
+applies to every app, add it here and copy the section to the other repos.
 
 ### Releasing
 
@@ -136,6 +136,8 @@ here and copy the section to the other repos.
   PET Projects app) builds the .pbw and publishes the GitHub release
   v<version> with it. A session can start it:
   `gh api -X POST repos/anna-filou/<repo>/actions/workflows/release.yml/dispatches -f ref=main`.
+  (In a repo with several apps, add `-f "inputs[app]=<folder in apps>"`;
+  the release is then <folder>-v<version>.)
   Run it when the owner asks. After a batch of requested changes is done
   (on main, with a new `version` and a `CHANGELOG-<version>.md`, which
   becomes the release notes), propose running it. It stops if v<version>
@@ -256,6 +258,12 @@ here and copy the section to the other repos.
   part, with `$$RETURN_TO$$` replaced by the `return_to` parameter.
 - The emulator's phone (pypkjs) makes timeline pins (DOWN from the watchface
   shows them) but has no permissions: everything is allowed.
+- `pebble emu-app-config` gives `BROWSER` a local file whose refresh address
+  holds the page; undo its HTML escapes (`&#x27;`, `&amp;`) before using it.
+- If an install on diorite fails, try again: the emulator's transfer fails about every
+  second time, whatever the version of the app.
+- Only one emulator can run with `--vnc` at a time: `pebble kill` before the
+  next platform.
 - `pebble emu-bt-connection --connected no` does not cut the app off from
   the emulator's phone. Killing pypkjs stops buttons and screenshots too.
   To test "no answer from the phone", use a temporary build whose phone
