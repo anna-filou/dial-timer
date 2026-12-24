@@ -216,6 +216,15 @@ other repos.
   browser and made black on transparent, they become clean PNGs. Credit them
   in the README.
 
+### Clock bar
+
+- The strip at the top with the time in bold and the date in regular: large
+  type (Gothic 24, 28 pixels high) on emery only. Smaller type on every other
+  platform (Gothic 18; 22 pixels high on basalt, diorite and flint, 26 on
+  round screens), or it is as large as the text under it. The code is
+  `clock_strip.c` in 7 Min Workout's `shared/c`, and `STRIP_*` in Notes++'s
+  `main.c`. 3 Tasks has the large one and runs on emery only.
+
 ### Settings page (Clay)
 
 - Start every Clay settings page from `src/pkjs/page-style.js` in 3 Tasks or

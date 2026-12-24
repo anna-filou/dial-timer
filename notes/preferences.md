@@ -8,6 +8,7 @@ This file stands on its own. It should make sense without my repositories or ear
 - System fonts, stock components and official system icons.
 - Black and white by default, because it is usually the most readable. Colour is fine, but use it sparingly and for a reason.
 - Readability beats stock. If a stock component's text is too small to read (the status bar's clock, for example), replace it with a larger one that still looks stock.
+- The clock bar (the time and date at the top) must never be as large as the text under it. On the Pebble Time 2: 24-point type, 28 pixels high. On the older, smaller rectangular watches: 18-point type, 22 pixels high. On round watches: 18-point type, 26 pixels high.
 - No empty black bands at the top or edges of the screen.
 - Bold for the main text, regular weight for secondary text.
 - Make text quieter with weight and size, not with grey.
