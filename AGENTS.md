@@ -132,6 +132,16 @@ here and copy the section to the other repos.
 - Give every build you send to the owner a new `version` in package.json
   (and package-lock.json). The Pebble app keeps an installed app whose
   version hasn't changed, so the owner goes on testing the old build.
+- The Release action (`.github/workflows/release.yml`, the same in every
+  PET Projects app) builds the .pbw and publishes the GitHub release
+  v<version> with it. A session can start it:
+  `gh api -X POST repos/anna-filou/<repo>/actions/workflows/release.yml/dispatches -f ref=main`.
+  Run it when the owner asks. After a batch of requested changes is done
+  (on main, with a new `version` and a `CHANGELOG-<version>.md`, which
+  becomes the release notes), propose running it. It stops if v<version>
+  is already released. Afterwards check the run (`actions/runs`), its
+  warnings (the job's annotations and log), and that the release has the
+  .pbw.
 
 ### App names
 
